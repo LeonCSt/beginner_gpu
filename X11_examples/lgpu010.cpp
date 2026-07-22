@@ -15,7 +15,6 @@
 #include <EGL/egl.h>
 #include <math.h>
 #include <stdio.h>
-using namespace std;
 
 Display *dis;
 GC gc;
@@ -32,14 +31,14 @@ unsigned *p;              // pixels
 unsigned glFB[2];         // two gl_framebuffers
 unsigned glTxtr[2];       // two gl_textures
 unsigned src[16000];      // source image
-bool loop = true, redraw;
+bool loop = true, redraw = true;
 
 void draw_source() {
   srcW = 160; srcH = 100;
   int orb[] = {110, 20, 48, 48, -51, 80,
                30, 45, 60, 0, -51, 50,
                90, 80, 0, 45, -51, 50};
-  int i, j, k = 0, m, n = 0;
+  int i, j, m, n = 0;
   unsigned char r, g, b;
   double q;
   for (j = 0; j < srcH; j++) {
@@ -62,7 +61,7 @@ void draw_source() {
 
 void resize_draw() {
   redraw = false;
-  bufW = cfgW; bufH =cfgH;
+  bufW = cfgW; bufH = cfgH;
   if (pxmp) XFreePixmap(dis, pxmp);
   pxmp = XShmCreatePixmap(dis, win, shminfo.shmaddr, &shminfo,
           bufW, bufH, 24);
@@ -209,7 +208,6 @@ void init() {
           DefaultVisual(dis, 0), attriMask, &winAttr);
   WM_DELETE_WINDOW = XInternAtom(dis, "WM_DELETE_WINDOW", False);
   XSetWMProtocols(dis, win, &WM_DELETE_WINDOW, 1);
-  resize_draw();
   XSizeHints sh; XWMHints hnts; XTextProperty nm, icnm;
   sh.flags = PPosition | PSize | PMinSize | PMaxSize | PWinGravity;
   sh.x = left; sh.y = top; sh.width = cfgW; sh.height = cfgH;
@@ -243,14 +241,13 @@ int main() {
       case KeyRelease:
         XLookupString(&evnt.xkey, &text, 1, &key, 0);
         if ((key == XK_Escape) || (key == XK_q)) loop = false;
-        //else printf("You pressed the %c key!\n",  text);
         break;
       case Expose:
+        if (redraw && (cfgW != bufW || cfgH != bufH)) resize_draw();
         pflag = true; break;
       case ConfigureNotify:
         xcfg = reinterpret_cast<XConfigureEvent*>(&evnt);
         cfgW = xcfg->width; cfgH = xcfg->height;
-        if (redraw && (cfgW != bufW || cfgH != bufH)) resize_draw();
         break;
       case ClientMessage:
         if ((Atom) evnt.xclient.data.l[0] == WM_DELETE_WINDOW)
