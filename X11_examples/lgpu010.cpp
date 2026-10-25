@@ -82,7 +82,7 @@ void resize_draw() {
   glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
           GL_TEXTURE_2D, glTxtr[1], 0);
   if (glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER)
-          != GL_FRAMEBUFFER_COMPLETE) printf("glFG[1] not complete\n");
+          != GL_FRAMEBUFFER_COMPLETE) printf("glFB[1] not complete\n");
            //Section: OpenGL performs the actual resizing of image
   q = (double)bufW / bufH; r = (double)srcW / srcH;
   if (q > r) {
@@ -192,7 +192,7 @@ void init() {
   GLenum err = glGetError();
   if (err != GL_NO_ERROR) printf("OpenGL error: %u\n", err);
   if (glCheckFramebufferStatus(GL_READ_FRAMEBUFFER)
-          != GL_FRAMEBUFFER_COMPLETE) printf("glFG[0] not complete\n");
+          != GL_FRAMEBUFFER_COMPLETE) printf("glFB[0] not complete\n");
                   //Section: Prep Window
   gc = XDefaultGC(dis, DefaultScreen(dis));
   int attriMask = CWBackPixel | CWWinGravity | CWEventMask;
@@ -208,20 +208,17 @@ void init() {
           DefaultVisual(dis, 0), attriMask, &winAttr);
   WM_DELETE_WINDOW = XInternAtom(dis, "WM_DELETE_WINDOW", False);
   XSetWMProtocols(dis, win, &WM_DELETE_WINDOW, 1);
-  XSizeHints sh; XWMHints hnts; XTextProperty nm, icnm;
+  XSizeHints sh; XWMHints hnts;
   sh.flags = PPosition | PSize | PMinSize | PMaxSize | PWinGravity;
   sh.x = left; sh.y = top; sh.width = cfgW; sh.height = cfgH;
   sh.max_width = waW; sh.max_height = waH; 
   sh.min_width = 320; sh.min_height = 180;
   sh.win_gravity = CenterGravity;
   hnts.flags = 1; hnts.input = true;
-  char snm[] = "Test GUI(Title Bar Text)";
-  char *psnm = snm;
-  XStringListToTextProperty(&psnm, 1, &nm);
-  char sicnm[] = "Test GUI(Icon Text)";
-  char *psicnm = sicnm;
-  XStringListToTextProperty(&psicnm, 1, &icnm);
-  XSetWMProperties(dis, win, &nm, &icnm, NULL, 0, &sh, &hnts, NULL);
+  XStoreName(dis, win, "Test GUI(Title Bar Text)");
+  XSetIconName(dis, win, "Test GUI(Icon Text)");
+  XSetWMNormalHints(dis, win, &sh);
+  XSetWMHints(dis, win, &hnts);
   XMapWindow(dis, win);
 }
 
